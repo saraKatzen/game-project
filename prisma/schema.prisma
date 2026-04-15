@@ -1,0 +1,48 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum GameStatus {
+  Waiting
+  Live
+  Finished
+}
+
+enum Role {
+  Player
+  Admin
+}
+
+model User {
+  id    Int    @id @default(autoincrement())
+  name  String
+
+  games GameParticipant[]
+}
+
+model Game {
+  id     Int        @id @default(autoincrement())
+  status GameStatus
+
+  participants GameParticipant[]
+}
+
+model GameParticipant {
+  id     Int @id @default(autoincrement())
+
+  userId Int
+  gameId Int
+
+  role  Role
+  score Int @default(0)
+
+  user User @relation(fields: [userId], references: [id])
+  game Game @relation(fields: [gameId], references: [id])
+
+  @@unique([userId, gameId])
+}
